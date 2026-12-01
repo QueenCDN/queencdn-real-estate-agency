@@ -1,0 +1,189 @@
+---
+/**
+ * Map of every home: price pills on a Leaflet map, a list beside it, quick filters (deal, type).
+ * Also reads ?deal=&type=&district=&max= from the hero search and the catalog.
+ */
+import { getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
+import { Footprints, List } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MapView from '../components/ui/MapView.astro';
+import { districtById } from '../data/districts';
+import { euro, properties, typeLabels } from '../data/properties';
+import { pages } from '../data/content';
+import { breadcrumbSchema } from '../lib/schema';
+import { shortPrice, type MapPoint } from '../lib/map';
+import { url } from '../lib/url';
+
+const page = pages.map;
+const homes = [...properties].sort((a, b) => a.geo.lng - b.geo.lng);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const points: MapPoint[] = await Promise.all(
+  homes.map(async (p) => {
+    const img = await getImage({ src: p.cover, width: 520, quality: 60, format: 'webp' });
+    const d = districtById(p.district);
+    return {
+      id: p.id,
+      lat: p.geo.lat,
+      lng: p.geo.lng,
+      label: shortPrice(p.price, p.deal),
+      popup: `<div class="pop"><img src="${img.src}" alt="${esc(p.coverAlt)}" width="260" height="140" loading="lazy"><div><b>${esc(p.name)}<span>${euro(p.price)}${p.deal === 'rent' ? '/mo' : ''}</span></b><p>${esc(d.name)} · ${p.bedrooms} bd · ${p.area} m² · ${p.sea.min} min${p.sea.by === 'car' ? ' by car' : ''} to the sea</p><a href="${url(`/homes/${p.id}`)}">View the home →</a></div></div>`,
+    };
+  }),
+);
+---
+
+<BaseLayout title={page.title} description={page.description} schema={[breadcrumbSchema([{ name: 'Map', path: '/map' }])]}>
+  <section class="pt-10 pb-16 lg:pt-12 lg:pb-20" aria-labelledby="page-title" data-mappage>
+    <div class="container-site">
+      <div class="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="label label-sun">Map · Limassol</p>
+          <h1 id="page-title" class="h-lg mt-4" set:html={page.heading} />
+        </div>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Quick filters">
+          {
+            [
+              { k: 'deal', v: '', l: 'All' },
+              { k: 'deal', v: 'sale', l: 'Buy' },
+              { k: 'deal', v: 'rent', l: 'Rent' },
+            ].map((f) => (
+              <button type="button" class="chip" aria-pressed={f.v === '' ? 'true' : 'false'} data-f={f.k} data-v={f.v}>
+                {f.l}
+              </button>
+            ))
+          }
+          <span class="mx-1 h-6 w-px bg-line" aria-hidden="true"></span>
+          {
+            [
+              { k: 'type', v: '', l: 'Any type' },
+              { k: 'type', v: 'apartment', l: 'Apartments' },
+              { k: 'type', v: 'villa', l: 'Villas' },
+              { k: 'type', v: 'house', l: 'Houses' },
+            ].map((f) => (
+              <button type="button" class="chip" aria-pressed={f.v === '' ? 'true' : 'false'} data-f={f.k} data-v={f.v}>
+                {f.l}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-5 lg:h-[calc(100dvh-12rem)] lg:min-h-[36rem] lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <div class="order-2 flex min-h-0 flex-col lg:order-1">
+          <p class="mb-3 flex items-center justify-between text-[0.9rem] text-sand-2" aria-live="polite">
+            <span><strong class="text-sand" data-count>{homes.length}</strong> homes on the map</span>
+            <a href={url('/catalog')} class="inline-flex items-center gap-1.5 text-salt hover:text-sun" data-catalog-link><List size={15} stroke-width={1.7} aria-hidden="true" />As a list</a>
+          </p>
+          <ul class="list-scroll -mr-2 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-2">
+            {
+              homes.map((p) => (
+                <li data-row={p.id} data-deal={p.deal} data-type={p.type} data-district={p.district} data-price={p.price}>
+                  <div class="row card group grid grid-cols-[5.5rem_1fr] gap-3 p-2.5 transition-colors hover:border-line-strong">
+                    <div class="photo aspect-square rounded-[8px]!">
+                      <Image src={p.cover} alt="" widths={[180]} sizes="5.5rem" quality={55} class="absolute inset-0" />
+                    </div>
+                    <div class="min-w-0 py-0.5 pr-1">
+                      <p class="flex items-baseline justify-between gap-2">
+                        <a href={url(`/homes/${p.id}`)} class="font-heading truncate text-[1.25rem] leading-tight hover:text-sun">{p.name}</a>
+                        <span class="font-heading num shrink-0 text-[1.15rem] text-sun">{shortPrice(p.price, p.deal)}</span>
+                      </p>
+                      <p class="truncate text-[0.78rem] text-salt">{districtById(p.district).name} · {typeLabels[p.type]}</p>
+                      <p class="mt-1.5 flex items-center gap-3 text-[0.76rem] whitespace-nowrap text-sand-2">
+                        <span>{p.bedrooms} bd · {p.area} m²</span>
+                        <span class="inline-flex items-center gap-1 text-sun"><Footprints size={13} stroke-width={1.7} aria-hidden="true" />{p.sea.min} min</span>
+                        <button type="button" class="ml-auto font-semibold text-sand underline-offset-4 hover:text-sun hover:underline" data-show={p.id}>Show on map</button>
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="card mt-2 p-5 text-center text-sand-2" hidden data-map-empty>No homes match these filters. <button type="button" class="link-u ml-1" data-map-reset>Show all</button></p>
+        </div>
+        <MapView points={points} fit class="order-1 h-[26rem] sm:h-[32rem] lg:order-2 lg:h-full" label="Map of all homes in Limassol" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .row:has([data-show]:focus-visible),
+  .is-active .row {
+    border-color: var(--color-sun);
+  }
+</style>
+
+<script>
+  import type * as Leaflet from 'leaflet';
+  import { url } from '../lib/url';
+
+  type MapEl = HTMLElement & { _map?: Leaflet.Map; _markers?: Map<string, Leaflet.Marker> };
+  const root = document.querySelector<HTMLElement>('[data-mappage]')!;
+  const mapEl = root.querySelector<MapEl>('[data-map]')!;
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const empty = root.querySelector<HTMLElement>('[data-map-empty]')!;
+  const catalogLink = root.querySelector<HTMLAnchorElement>('[data-catalog-link]')!;
+
+  const params = new URLSearchParams(location.search);
+  const filters: Record<string, string> = { deal: params.get('deal') ?? '', type: params.get('type') ?? '', district: params.get('district') ?? '', max: params.get('max') ?? '' };
+
+  const apply = () => {
+    root.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => b.setAttribute('aria-pressed', String(filters[b.dataset.f!] === b.dataset.v)));
+    let n = 0;
+    rows.forEach((r) => {
+      const d = r.dataset;
+      const ok = (!filters.deal || d.deal === filters.deal) && (!filters.type || d.type === filters.type) && (!filters.district || d.district === filters.district) && (!filters.max || Number(d.price) <= Number(filters.max));
+      r.hidden = !ok;
+      if (ok) n++;
+      const m = mapEl._markers?.get(d.row!);
+      if (m && mapEl._map) {
+        if (ok && !mapEl._map.hasLayer(m)) m.addTo(mapEl._map);
+        if (!ok && mapEl._map.hasLayer(m)) m.remove();
+      }
+    });
+    count.textContent = String(n);
+    empty.hidden = n > 0;
+    const q = new URLSearchParams(Object.entries(filters).filter(([, v]) => v));
+    catalogLink.href = url('/catalog') + (q.toString() ? `?${q}` : '');
+    history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : ''));
+  };
+
+  root.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) =>
+    b.addEventListener('click', () => {
+      filters[b.dataset.f!] = b.dataset.v!;
+      apply();
+    }),
+  );
+  root.querySelector('[data-map-reset]')?.addEventListener('click', () => {
+    Object.keys(filters).forEach((k) => (filters[k] = ''));
+    apply();
+  });
+
+  // "Show on map": fly to the marker and open its popup
+  root.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const m = mapEl._markers?.get(b.dataset.show!);
+      if (!m || !mapEl._map) return;
+      rows.forEach((r) => r.classList.toggle('is-active', r.dataset.row === b.dataset.show));
+      if (window.innerWidth < 1024) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      mapEl._map.flyTo(m.getLatLng(), 15, { duration: 0.8 });
+      setTimeout(() => m.openPopup(), 850);
+    }),
+  );
+
+  // Highlight the list row when a marker popup opens
+  mapEl.addEventListener('map:ready', () => {
+    mapEl._markers?.forEach((m, id) =>
+      m.on('popupopen', () => {
+        rows.forEach((r) => r.classList.toggle('is-active', r.dataset.row === id));
+        root.querySelector(`[data-row="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }),
+    );
+    apply();
+  });
+  apply();
+</script>

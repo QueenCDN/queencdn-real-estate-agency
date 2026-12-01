@@ -1,0 +1,70 @@
+---
+/**
+ * Property card: photo with badges (deal, photo count, video, new), name, district, price, price per m², spec line.
+ * `big` makes a tall card for the home page bento. data-* attributes are used by the catalog filters.
+ */
+import { Image } from 'astro:assets';
+import { Bath, BedDouble, Camera, Car, Footprints, Play, Ruler, TrendingDown } from '@lucide/astro';
+import { districtById } from '../../data/districts';
+import { dealLabels, euro, perSqm, type Property } from '../../data/properties';
+import { url } from '../../lib/url';
+
+interface Props {
+  property: Property;
+  big?: boolean;
+  /** Heading level of the name */
+  as?: 'h2' | 'h3';
+  eager?: boolean;
+  sizes?: string;
+  class?: string;
+}
+
+const { property: p, big = false, as: H = 'h3', eager = false, sizes = '(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw', class: className } = Astro.props;
+const d = districtById(p.district);
+const SeaIcon = p.sea.by === 'car' ? Car : Footprints;
+---
+
+<article
+  class:list={['card group relative flex flex-col overflow-hidden transition-colors duration-300 hover:border-line-strong', big && 'lg:row-span-2', className]}
+  data-home
+  data-deal={p.deal}
+  data-type={p.type}
+  data-district={p.district}
+  data-price={p.price}
+  data-bedrooms={p.bedrooms}
+  data-area={p.area}
+  data-sea={p.sea.min}
+  data-listed={p.listed}>
+  <div class:list={['photo rounded-none!', big ? 'aspect-[4/3] lg:aspect-auto lg:min-h-[32rem] lg:flex-1' : 'aspect-[4/3]']}>
+    <Image src={p.cover} alt={p.coverAlt} widths={big ? [640, 960, 1300] : [480, 720, 900]} sizes={big ? '(min-width: 1024px) 45vw, 100vw' : sizes} quality={62} loading={eager ? 'eager' : 'lazy'} class="absolute inset-0" />
+    <div class="absolute inset-x-3 top-3 flex flex-wrap gap-1.5">
+      <span class:list={['badge', p.deal === 'sale' ? 'badge-sale' : 'badge-rent']}>{dealLabels[p.deal]}</span>
+      {p.isNew && <span class="badge text-sun!">New</span>}
+      {p.priceBefore && <span class="badge text-sun!"><TrendingDown aria-hidden="true" />Price drop</span>}
+      <span class="badge"><Camera aria-hidden="true" />{p.photosCount}<span class="sr-only"> photos</span></span>
+      {p.video && <span class="badge"><Play aria-hidden="true" />Video tour</span>}
+    </div>
+  </div>
+  <div class:list={['flex flex-col', big ? 'p-6 lg:p-7' : 'flex-1 p-5']}>
+    <div class="flex items-baseline justify-between gap-4">
+      <H class:list={['font-heading leading-tight', big ? 'text-[2rem] lg:text-[2.4rem]' : 'text-[1.65rem]']}>
+        <a href={url(`/homes/${p.id}`)} class="after:absolute after:inset-0 after:content-['']">{p.name}</a>
+      </H>
+      <p class:list={['font-heading num whitespace-nowrap text-sun', big ? 'text-[2rem] lg:text-[2.4rem]' : 'text-[1.65rem]']}>
+        {euro(p.price)}{p.deal === 'rent' && <span class="font-body text-[0.75rem] text-salt"> /mo</span>}
+      </p>
+    </div>
+    <p class="mt-1 mb-4 flex justify-between gap-4 text-[0.84rem] text-salt">
+      <span>{d.name} · {p.short}</span>
+      <span class="hidden shrink-0 sm:inline">{p.deal === 'sale' ? `${euro(perSqm(p))} / m²` : p.facts[0].value.toLowerCase()}</span>
+    </p>
+    <ul class="mt-auto flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line pt-3 text-[0.82rem] text-sand-2 [&_svg]:size-[0.95rem] [&_svg]:text-salt">
+      <li class="inline-flex items-center gap-1.5"><BedDouble stroke-width={1.6} aria-hidden="true" />{p.bedrooms} bd</li>
+      {big && <li class="inline-flex items-center gap-1.5"><Bath stroke-width={1.6} aria-hidden="true" />{p.bathrooms} baths</li>}
+      <li class="inline-flex items-center gap-1.5"><Ruler stroke-width={1.6} aria-hidden="true" />{p.area} m²</li>
+      <li class="inline-flex items-center gap-1.5 font-semibold text-sun [&_svg]:text-sun!">
+        <SeaIcon stroke-width={1.6} aria-hidden="true" />{p.sea.min} min{p.sea.by === 'car' ? ' by car' : ''}<span class:list={[!big && 'sr-only']}>{' to the sea'}</span>
+      </li>
+    </ul>
+  </div>
+</article>

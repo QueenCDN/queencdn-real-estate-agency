@@ -1,0 +1,350 @@
+---
+/**
+ * Property page: gallery with a full-screen viewer, price and key numbers, description, features,
+ * "Good to know" answers, location on the map with the district, the agent's contact, a viewing request and similar homes.
+ */
+import type { GetStaticPaths } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bath,
+  BedDouble,
+  BuildingComplex,
+  CalendarDays,
+  Camera,
+  Car,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Footprints,
+  Images,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Play,
+  Ruler,
+  Trees,
+  X,
+} from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MapView from '../../components/ui/MapView.astro';
+import PropertyCard from '../../components/ui/PropertyCard.astro';
+import ViewingForm from '../../components/ui/ViewingForm.astro';
+import { agentById } from '../../data/agents';
+import { districtById } from '../../data/districts';
+import { dealLabels, euro, perSqm, properties, typeLabels, type Property } from '../../data/properties';
+import { breadcrumbSchema, listingSchema } from '../../lib/schema';
+import { shortPrice } from '../../lib/map';
+import { url } from '../../lib/url';
+
+export const getStaticPaths = (() => properties.map((p) => ({ params: { id: p.id }, props: { p } }))) satisfies GetStaticPaths;
+
+const { p } = Astro.props as { p: Property };
+const d = districtById(p.district);
+const agent = agentById(p.agent);
+const photos = [{ image: p.cover, alt: p.coverAlt }, ...p.gallery];
+const SeaIcon = p.sea.by === 'car' ? Car : Footprints;
+
+const similar = properties
+  .filter((x) => x.id !== p.id)
+  .map((x) => ({ x, score: (x.district === p.district ? 2 : 0) + (x.deal === p.deal ? 3 : 0) + (x.type === p.type ? 1 : 0) }))
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map((s) => s.x);
+
+const keys = [
+  { icon: BedDouble, value: p.bedrooms, text: p.bedrooms === 1 ? 'bedroom' : 'bedrooms' },
+  { icon: Bath, value: p.bathrooms, text: p.bathrooms === 1 ? 'bathroom' : 'bathrooms' },
+  { icon: Ruler, value: `${p.area} m²`, text: 'living area' },
+  p.plot ? { icon: Trees, value: `${p.plot} m²`, text: 'plot' } : { icon: BuildingComplex, value: p.floor, text: 'floor' },
+  { icon: CalendarDays, value: p.year, text: 'built' },
+  { icon: SeaIcon, value: `${p.sea.min} min`, text: p.sea.by === 'car' ? 'to the sea by car' : 'to the sea on foot' },
+];
+
+const title = `${p.name}, ${d.name}`;
+const what = `${p.bedrooms}-bedroom ${typeLabels[p.type].toLowerCase()} ${p.deal === 'sale' ? 'for sale' : 'for rent'}`;
+// Meta description of 140–160 characters: the facts, then extra sentences while they fit
+let description = `${what} in ${d.name}, Limassol: ${p.area} m², ${p.sea.min} min${p.sea.by === 'car' ? ' by car' : ''} to the sea, ${p.deal === 'sale' ? euro(p.price) : `${euro(p.price)} a month`}. ${p.short}.`;
+for (const extra of [' Photos and video viewings.', ' Viewings 7 days a week.', ' Book a viewing.']) {
+  if (description.length < 140 && description.length + extra.length <= 160) description += extra;
+}
+const og = await getImage({ src: p.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 72 });
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={og.src}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Homes', path: '/catalog' },
+      { name: p.name, path: `/homes/${p.id}` },
+    ]),
+    listingSchema({
+      name: p.name,
+      description,
+      path: `/homes/${p.id}`,
+      image: og.src,
+      price: p.price,
+      deal: p.deal,
+      type: p.type === 'apartment' ? 'Apartment' : 'House',
+      rooms: p.bedrooms,
+      area: p.area,
+      lat: p.geo.lat,
+      lng: p.geo.lng,
+      district: d.name,
+    }),
+  ]}>
+  <article>
+    <div class="container-site pt-8 lg:pt-10">
+      <nav aria-label="Breadcrumb" class="text-[0.82rem] text-salt">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li><a href={url('/catalog')} class="inline-flex items-center gap-1 hover:text-sun"><ArrowLeft size={14} stroke-width={1.8} aria-hidden="true" />Homes</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={url(`/catalog?district=${d.id}`)} class="hover:text-sun">{d.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-sand-2">{p.name}</li>
+        </ol>
+      </nav>
+
+      <header class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10">
+        <div>
+          <p class="flex flex-wrap items-center gap-2">
+            <span class:list={['badge', p.deal === 'sale' ? 'badge-sale' : 'badge-rent']}>{dealLabels[p.deal]}</span>
+            {p.isNew && <span class="badge border border-sun/40 text-sun!">New this week</span>}
+            {p.priceBefore && <span class="badge border border-sun/40 text-sun!">Price drop</span>}
+            <span class="text-[0.85rem] text-salt">{typeLabels[p.type]} · {d.name}, Limassol</span>
+          </p>
+          <h1 class="h-display mt-4">{p.name}</h1>
+          <p class="mt-3 text-[1.05rem] text-sand-2">{p.short}</p>
+        </div>
+        <div class="lg:text-right">
+          {p.priceBefore && <p class="num text-[0.95rem] text-salt line-through">{euro(p.priceBefore)}</p>}
+          <p class="font-heading num text-[3rem] leading-none text-sun lg:text-[3.75rem]">
+            {euro(p.price)}{p.deal === 'rent' && <span class="font-body text-[1rem] text-salt"> / month</span>}
+          </p>
+          <p class="mt-2 text-[0.88rem] text-salt">{p.deal === 'sale' ? `${euro(perSqm(p))} per m² · district average ${euro(d.avgSqm)}` : `${p.facts[0].value} · ${p.facts[1].label.toLowerCase()} ${p.facts[1].value.toLowerCase()}`}</p>
+        </div>
+      </header>
+
+      <!-- Gallery -->
+      <div class="mt-8 grid gap-2.5 sm:grid-cols-4 sm:grid-rows-2 lg:h-[34rem]" data-gallery>
+        {
+          photos.map((ph, i) => (
+            <button
+              type="button"
+              class:list={['photo zoom group relative block overflow-hidden text-left', i === 0 ? 'aspect-[4/3] sm:col-span-2 sm:row-span-2 sm:aspect-auto' : 'hidden aspect-[4/3] sm:block sm:aspect-auto']}
+              data-open={i}
+              aria-label={`Open photo ${i + 1} of ${photos.length}: ${ph.alt}`}>
+              <Image src={ph.image} alt={ph.alt} widths={i === 0 ? [640, 1000, 1400] : [400, 700]} sizes={i === 0 ? '(min-width: 640px) 50vw, 100vw' : '(min-width: 640px) 25vw, 100vw'} quality={i === 0 ? 65 : 60} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} class="absolute inset-0" />
+              {i === photos.length - 1 && (
+                <span class="absolute right-3 bottom-3 inline-flex items-center gap-2 rounded-full bg-night/85 px-3.5 py-2 text-[0.82rem] font-semibold">
+                  <Images size={16} stroke-width={1.7} aria-hidden="true" />
+                  All {p.photosCount} photos
+                </span>
+              )}
+            </button>
+          ))
+        }
+      </div>
+      <div class="mt-3 flex flex-wrap gap-2 sm:hidden">
+        <button type="button" class="btn btn-line min-h-11!" data-open="0"><Camera aria-hidden="true" />{p.photosCount} photos</button>
+        {p.video && <span class="btn btn-line min-h-11! pointer-events-none"><Play aria-hidden="true" />Video tour</span>}
+      </div>
+
+      <!-- Key numbers -->
+      <ul class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+        {
+          keys.map((k) => (
+            <li class="flex items-center gap-3 bg-night px-4 py-4">
+              <k.icon size={22} stroke-width={1.4} class="shrink-0 text-sun" aria-hidden="true" />
+              <span>
+                <span class="font-heading num block text-[1.6rem] leading-none">{k.value}</span>
+                <span class="text-[0.76rem] text-salt">{k.text}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="container-site grid items-start gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14 lg:py-16">
+      <div class="min-w-0 space-y-12">
+        <section aria-labelledby="about-home">
+          <h2 id="about-home" class="h-md">About <em>this home</em></h2>
+          <div class="mt-5 max-w-[42rem] space-y-4 text-[1.02rem] text-sand-2">{p.description.map((t) => <p>{t}</p>)}</div>
+          {
+            p.video && (
+              <p class="mt-5 inline-flex items-center gap-2 text-[0.9rem] text-salt">
+                <Play size={16} stroke-width={1.7} class="text-sun" aria-hidden="true" />A video tour is available: ask for the link or a live video viewing.
+              </p>
+            )
+          }
+        </section>
+
+        <section aria-labelledby="features">
+          <h2 id="features" class="label">Features</h2>
+          <ul class="mt-4 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+            {
+              p.features.map((f) => (
+                <li class="flex items-center gap-2.5 border-b border-line pb-2.5">
+                  <Check size={17} stroke-width={1.8} class="shrink-0 text-sun" aria-hidden="true" />
+                  {f}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="good-to-know" class="card p-6 lg:p-7">
+          <h2 id="good-to-know" class="font-heading text-[2rem] leading-none">Good to know <em>before you call</em></h2>
+          <dl class="mt-5 grid gap-x-8 sm:grid-cols-2">
+            {
+              p.facts.map((f) => (
+                <div class="border-t border-line py-3">
+                  <dt class="text-[0.78rem] text-salt">{f.label}</dt>
+                  <dd class="mt-0.5 font-semibold">{f.value}</dd>
+                </div>
+              ))
+            }
+            <div class="border-t border-line py-3">
+              <dt class="text-[0.78rem] text-salt">Floor</dt>
+              <dd class="mt-0.5 font-semibold">{p.floor}</dd>
+            </div>
+            <div class="border-t border-line py-3">
+              <dt class="text-[0.78rem] text-salt">Listed</dt>
+              <dd class="mt-0.5 font-semibold">{new Date(p.listed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="location">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="location" class="h-md">Where <em>it is</em></h2>
+            <p class="inline-flex items-center gap-1.5 text-[0.9rem] text-salt"><MapPin size={16} stroke-width={1.7} class="text-sun" aria-hidden="true" />{d.name}, Limassol · exact address after the viewing request</p>
+          </div>
+          <MapView points={[{ id: p.id, lat: p.geo.lat, lng: p.geo.lng, label: shortPrice(p.price, p.deal) }]} center={[p.geo.lat, p.geo.lng]} zoom={14} class="mt-5 h-[22rem]" label={`Map: location of ${p.name}`} />
+          <div class="mt-5 grid gap-5 sm:grid-cols-[1fr_1.2fr]">
+            <div>
+              <p class="label label-sun">{d.name}</p>
+              <p class="mt-2 text-[0.95rem] text-sand-2">{d.text}</p>
+              <a href={url(`/catalog?district=${d.id}`)} class="link-u mt-4">More homes in {d.name}<ArrowRight aria-hidden="true" /></a>
+            </div>
+            <ul>
+              {
+                d.day.map((x) => (
+                  <li class="grid grid-cols-[3.4rem_1fr] gap-2 border-t border-line py-2.5 text-[0.88rem] last:border-b">
+                    <span class="font-heading num text-[1.25rem] text-sun">{x.time}</span>
+                    <span>{x.text}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sticky side: viewing request + agent -->
+      <aside class="space-y-4 lg:sticky lg:top-28" aria-label="Request a viewing">
+        <ViewingForm homeName={p.name} />
+        <div class="card flex items-center justify-between gap-4 p-5">
+          <div class="min-w-0">
+            <p class="text-[0.75rem] text-salt">Your agent for this home</p>
+            <p class="font-heading mt-0.5 text-[1.45rem] leading-tight">{agent.name}</p>
+            <p class="text-[0.75rem] font-bold tracking-[0.14em] text-sun">{agent.languages.join(' · ')}</p>
+          </div>
+          <div class="flex shrink-0 gap-2">
+            <a href={`tel:${agent.phone.replace(/\s/g, '')}`} class="grid size-11 place-items-center rounded-full border border-line-strong transition-colors hover:border-sun hover:text-sun">
+              <Phone size={17} stroke-width={1.7} aria-hidden="true" /><span class="sr-only">Call {agent.name}</span>
+            </a>
+            <a href={agent.whatsapp} target="_blank" rel="noopener" class="grid size-11 place-items-center rounded-full border border-line-strong transition-colors hover:border-sun hover:text-sun">
+              <MessageCircle size={17} stroke-width={1.7} aria-hidden="true" /><span class="sr-only">WhatsApp {agent.name}</span>
+            </a>
+          </div>
+        </div>
+        <a href={url('/agents')} class="link-u text-[0.85rem]!">Meet the whole team<ArrowRight aria-hidden="true" /></a>
+      </aside>
+    </div>
+  </article>
+
+  <section class="section-y border-t border-line" aria-labelledby="similar-title">
+    <div class="container-site">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h2 id="similar-title" class="h-md">You may <em>also like</em></h2>
+        <a href={url(`/catalog?deal=${p.deal}`)} class="link-u">All homes {p.deal === 'sale' ? 'for sale' : 'for rent'}<ArrowRight aria-hidden="true" /></a>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {similar.map((s) => <PropertyCard property={s} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-screen photo viewer -->
+  <dialog class="viewer m-0 size-full max-h-none max-w-none bg-night/97 p-0 text-sand backdrop:bg-night/80" aria-label={`Photos of ${p.name}`} data-viewer>
+    <div class="flex h-full flex-col">
+      <div class="container-site flex h-16 shrink-0 items-center justify-between">
+        <p class="text-[0.9rem] text-salt"><span data-viewer-index>1</span> / {photos.length} · <span data-viewer-alt>{photos[0].alt}</span></p>
+        <button type="button" class="grid size-11 place-items-center rounded-full border border-line-strong" data-viewer-close autofocus>
+          <X size={20} stroke-width={1.6} aria-hidden="true" /><span class="sr-only">Close</span>
+        </button>
+      </div>
+      <div class="relative min-h-0 flex-1">
+        {
+          photos.map((ph, i) => (
+            <figure class="absolute inset-0 grid place-items-center px-4 pb-6 sm:px-20" hidden={i !== 0} data-slide={i}>
+              <Image src={ph.image} alt={ph.alt} widths={[800, 1400, 1800]} sizes="100vw" quality={72} loading="lazy" class="max-h-full w-auto rounded-[10px] object-contain" />
+            </figure>
+          ))
+        }
+        <button type="button" class="absolute top-1/2 left-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-deep/90 sm:left-6" data-viewer-prev>
+          <ChevronLeft size={22} stroke-width={1.6} aria-hidden="true" /><span class="sr-only">Previous photo</span>
+        </button>
+        <button type="button" class="absolute top-1/2 right-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-deep/90 sm:right-6" data-viewer-next>
+          <ChevronRight size={22} stroke-width={1.6} aria-hidden="true" /><span class="sr-only">Next photo</span>
+        </button>
+      </div>
+      <p class="pb-4 text-center text-[0.8rem] text-salt">{p.photosCount - photos.length} more photos are sent with the viewing confirmation.</p>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  if (dlg) {
+    const slides = [...dlg.querySelectorAll<HTMLElement>('[data-slide]')];
+    const idxEl = dlg.querySelector<HTMLElement>('[data-viewer-index]')!;
+    const altEl = dlg.querySelector<HTMLElement>('[data-viewer-alt]')!;
+    let cur = 0;
+    const show = (i: number) => {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => (s.hidden = k !== cur));
+      const img = slides[cur].querySelector('img');
+      if (img) img.loading = 'eager';
+      idxEl.textContent = String(cur + 1);
+      altEl.textContent = img?.alt ?? '';
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
+      b.addEventListener('click', () => {
+        show(Number(b.dataset.open));
+        dlg.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      }),
+    );
+    dlg.addEventListener('close', () => (document.documentElement.style.overflow = ''));
+    dlg.querySelector('[data-viewer-close]')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-viewer-prev]')!.addEventListener('click', () => show(cur - 1));
+    dlg.querySelector('[data-viewer-next]')!.addEventListener('click', () => show(cur + 1));
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+    // Swipe on phones
+    let x0 = 0;
+    dlg.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    });
+  }
+</script>

@@ -1,0 +1,75 @@
+---
+/** The team: five people with focus, languages, numbers, a short bio and direct contacts. */
+import { Image } from 'astro:assets';
+import { ArrowRight, MessageCircle, Phone } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageOpener from '../components/ui/PageOpener.astro';
+import { agents } from '../data/agents';
+import { pages } from '../data/content';
+import { breadcrumbSchema, personSchema } from '../lib/schema';
+import { url } from '../lib/url';
+import { getImage } from 'astro:assets';
+
+const page = pages.agents;
+const people = await Promise.all(agents.map(async (a) => ({ a, img: await getImage({ src: a.photo, width: 600, format: 'jpg' }) })));
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  schema={[breadcrumbSchema([{ name: 'Agents', path: '/agents' }]), ...people.map(({ a, img }) => personSchema({ name: a.name, role: a.role, image: img.src, path: `/agents#${a.id}` }))]}>
+  <PageOpener label="Agents" title={page.heading} intro={page.intro} />
+
+  <section class="pb-16 lg:pb-24" aria-label="The team">
+    <div class="container-site grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      {
+        agents.map((a, i) => (
+          <article id={a.id} class:list={['card flex scroll-mt-28 flex-col overflow-hidden', i === 0 && 'lg:col-span-2 lg:grid lg:grid-cols-[1fr_1.1fr]']}>
+            <div class:list={['relative overflow-hidden bg-[#e9e7e3]', i === 0 ? 'aspect-[4/5] lg:aspect-auto' : 'aspect-[4/5]']}>
+              <Image src={a.photo} alt={`Portrait of ${a.name}`} widths={[360, 600, 800]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" quality={65} class="absolute inset-0 size-full object-cover object-top" />
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <p class="text-[0.72rem] font-bold tracking-[0.16em] text-sun uppercase">{a.languages.join(' · ')}</p>
+              <h2 class:list={['font-heading mt-2 leading-none', i === 0 ? 'text-[2.6rem]' : 'text-[2.1rem]']}>{a.name}</h2>
+              <p class="mt-1.5 font-semibold">{a.role}</p>
+              <p class="text-[0.88rem] text-salt">{a.focus}</p>
+              <p class="mt-4 text-[0.92rem] text-sand-2">{a.bio}</p>
+              <ul class="mt-5 grid grid-cols-3 border-t border-line pt-4">
+                <li>
+                  <span class="font-heading num block text-[1.7rem] leading-none">{a.years}</span>
+                  <span class="text-[0.72rem] text-salt">years in Limassol</span>
+                </li>
+                <li>
+                  <span class="font-heading num block text-[1.7rem] leading-none">{a.deals}</span>
+                  <span class="text-[0.72rem] text-salt">deals closed</span>
+                </li>
+                <li>
+                  <span class="font-heading num block text-[1.7rem] leading-none">{a.languages.length}</span>
+                  <span class="text-[0.72rem] text-salt">languages</span>
+                </li>
+              </ul>
+              <div class="mt-auto flex flex-wrap gap-2 pt-6">
+                <a href={`tel:${a.phone.replace(/\s/g, '')}`} class="btn btn-line min-h-11! flex-1">
+                  <Phone aria-hidden="true" />Call<span class="sr-only"> {a.name}</span>
+                </a>
+                <a href={a.whatsapp} target="_blank" rel="noopener" class="btn btn-sun min-h-11! flex-1">
+                  <MessageCircle aria-hidden="true" />WhatsApp<span class="sr-only"> {a.name}</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+      <aside class="card flex flex-col justify-between gap-6 border-dashed! bg-transparent! p-6 sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:p-8">
+        <div>
+          <p class="label label-sun">Not sure who to call?</p>
+          <p class="font-heading mt-3 text-[2.1rem] leading-[1.05]">Tell us what you need, <em class="text-sun">we’ll pick the right person.</em></p>
+        </div>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <a href={url('/contacts#request')} class="btn btn-sun">Write to the office<ArrowRight aria-hidden="true" /></a>
+          <a href={url('/catalog')} class="btn btn-line">Browse homes first</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

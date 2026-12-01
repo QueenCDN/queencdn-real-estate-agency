@@ -1,0 +1,83 @@
+---
+/** From the first call to the keys: a timeline by time (no numbering), the "What buying really costs" panel and big numbers. */
+import { Image } from 'astro:assets';
+import { BadgeCheck } from '@lucide/astro';
+import { path } from '../../data/content';
+---
+
+<section class="section-y pt-0!" aria-labelledby="path-title">
+  <div class="container-site">
+    <div class="reveal mb-9 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="label label-sun">{path.label}</p>
+        <h2 id="path-title" class="h-lg mt-4" set:html={path.title} />
+      </div>
+      <p class="max-w-[25rem] text-salt">{path.text}</p>
+    </div>
+
+    <div class="grid items-start gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+      <ol>
+        {
+          path.steps.map((s) => (
+            <li class="grid gap-3 border-t border-line py-6 last:border-b sm:grid-cols-[6.5rem_1fr_9.5rem] sm:items-center sm:gap-6">
+              <span class="font-heading text-[2rem] leading-none text-sun">{s.when}</span>
+              <div>
+                <h3 class="font-heading text-[1.65rem] leading-tight">{s.title}</h3>
+                <p class="mt-1.5 text-[0.92rem] text-salt">{s.text}</p>
+              </div>
+              <div class="photo aspect-[16/10] rounded-[8px]!">
+                <Image src={s.image} alt={s.alt} widths={[300, 500]} sizes="(min-width: 640px) 9.5rem, 100vw" quality={60} class="absolute inset-0" />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <aside class="rounded-[16px] bg-sand p-6 text-night sm:p-8 lg:sticky lg:top-28" aria-labelledby="costs-title">
+        <p class="label text-[#5c6461]!">{path.costs.label}</p>
+        <h3 id="costs-title" class="costs-title h-md mt-3 text-[2.4rem]!" set:html={path.costs.title} />
+        <table class="mt-5 w-full text-[0.95rem]">
+          <caption class="sr-only">Costs of buying a €500,000 new apartment in Cyprus</caption>
+          <tbody>
+            {
+              path.costs.rows.map((r) => (
+                <tr class="border-b border-night/12">
+                  <th scope="row" class="py-3 text-left font-normal">
+                    {r.name}
+                    {r.note && <span class="block text-[0.78rem] text-[#5c6461]">{r.note}</span>}
+                  </th>
+                  <td class="num py-3 text-right font-semibold">{r.value}</td>
+                </tr>
+              ))
+            }
+            <tr>
+              <th scope="row" class="font-heading pt-4 text-left text-[1.9rem] font-normal">Total</th>
+              <td class="font-heading num pt-4 text-right text-[1.9rem]">{path.costs.total}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="mt-4 flex gap-2.5 rounded-[10px] bg-night/6 px-4 py-3 text-[0.86rem]">
+          <BadgeCheck size={18} stroke-width={1.7} class="mt-0.5 shrink-0 text-sun-dark" aria-hidden="true" />
+          {path.costs.note}
+        </p>
+      </aside>
+    </div>
+
+    <ul class="mt-14 grid grid-cols-2 gap-y-6 border-t border-line lg:mt-18 lg:grid-cols-4">
+      {
+        path.numbers.map((n) => (
+          <li class="pt-6">
+            <span class="font-heading num block text-[2.8rem] leading-none lg:text-[3.75rem]">{n.value}</span>
+            <span class="text-[0.85rem] text-salt">{n.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .costs-title :global(em) {
+    color: var(--color-sun-dark);
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+/** About: the agency story by years, numbers, services (buying, renting, legal support, after the keys), our rules, client stories. */
+import { Image } from 'astro:assets';
+import { ArrowRight, Check } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageOpener from '../components/ui/PageOpener.astro';
+import Icon from '../components/ui/Icon.astro';
+import Stories from '../components/home/Stories.astro';
+import { about, pages } from '../data/content';
+import { breadcrumbSchema, serviceSchema } from '../lib/schema';
+import { url } from '../lib/url';
+
+const page = pages.about;
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  schema={[breadcrumbSchema([{ name: 'About', path: '/about' }]), ...about.services.map((s) => serviceSchema({ name: s.title, description: s.text }))]}>
+  <PageOpener label={about.label} title={about.title} intro={about.intro} />
+
+  <section class="pb-14 lg:pb-20" aria-labelledby="story-title">
+    <div class="container-site grid items-start gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      <div class="photo aspect-[4/3] lg:aspect-[5/4]">
+        <Image src={about.image} alt={about.imageAlt} widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 52vw, 100vw" quality={62} loading="eager" class="absolute inset-0" />
+      </div>
+      <div>
+        <h2 id="story-title" class="h-md">Eighteen years <em>on this coast.</em></h2>
+        <ol class="mt-6">
+          {
+            about.story.map((s) => (
+              <li class="grid grid-cols-[4.5rem_1fr] gap-4 border-t border-line py-4 last:border-b">
+                <span class="font-heading num text-[1.75rem] leading-none text-sun">{s.year}</span>
+                <p class="text-[0.95rem] text-sand-2">{s.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+    <div class="container-site">
+      <ul class="mt-12 grid grid-cols-2 gap-y-6 border-t border-line lg:grid-cols-4">
+        {
+          about.numbers.map((n) => (
+            <li class="pt-6">
+              <span class="font-heading num block text-[2.8rem] leading-none lg:text-[3.75rem]">{n.value}</span>
+              <span class="text-[0.85rem] text-salt">{n.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="services" class="section-y scroll-mt-24 border-t border-line" aria-labelledby="services-title">
+    <div class="container-site">
+      <div class="reveal mb-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="label label-sun">What we do</p>
+          <h2 id="services-title" class="h-lg mt-4">Four things, <em>done properly.</em></h2>
+        </div>
+        <p class="max-w-[25rem] text-salt">One person leads you from the first call to the keys, the lawyer and the coordinator join when the paperwork starts.</p>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          about.services.map((s) => (
+            <article class="card flex flex-col p-6">
+              <span class="grid size-12 place-items-center rounded-full bg-sun/12 text-sun">
+                <Icon name={s.icon} size={22} />
+              </span>
+              <h3 class="font-heading mt-5 text-[1.9rem] leading-none">{s.title}</h3>
+              <p class="mt-3 text-[0.92rem] text-sand-2">{s.text}</p>
+              <ul class="mt-auto space-y-1.5 pt-5 text-[0.86rem]">
+                {s.points.map((pt) => (
+                  <li class="flex items-center gap-2">
+                    <Check size={15} stroke-width={2} class="text-sun" aria-hidden="true" />
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-14 lg:pb-20" aria-labelledby="rules-title">
+    <div class="container-site">
+      <div class="grid overflow-hidden rounded-[16px] bg-sand text-night lg:grid-cols-[1fr_1.1fr]">
+        <div class="relative min-h-64">
+          <Image src={about.promise.image} alt={about.promise.imageAlt} widths={[640, 1000]} sizes="(min-width: 1024px) 45vw, 100vw" quality={60} class="absolute inset-0 size-full object-cover" />
+        </div>
+        <div class="p-7 lg:p-12">
+          <h2 id="rules-title" class="rules h-md" set:html={about.promise.title} />
+          <ul class="mt-6 space-y-3">
+            {
+              about.promise.items.map((it) => (
+                <li class="flex gap-3 border-b border-night/12 pb-3 text-[1.02rem]">
+                  <Check size={20} stroke-width={2} class="mt-0.5 shrink-0 text-sun-dark" aria-hidden="true" />
+                  {it}
+                </li>
+              ))
+            }
+          </ul>
+          <a href={url('/agents')} class="btn mt-7 bg-night text-sand hover:bg-deep">Meet the people<ArrowRight aria-hidden="true" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Stories />
+</BaseLayout>
+
+<style>
+  .rules :global(em) {
+    color: var(--color-sun-dark);
+  }
+</style>

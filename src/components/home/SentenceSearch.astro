@@ -1,0 +1,157 @@
+---
+/**
+ * Search as a sentence: "I want to buy a villa in Agios Tychonas up to €2,500,000".
+ * Each italic word is a native <select>. A live counter shows how many homes match.
+ * Submits to /catalog with the same filters; "on the map" opens /map with them.
+ */
+import { Map as MapIcon, Search } from '@lucide/astro';
+import { districts } from '../../data/districts';
+import { budgets, euro, properties } from '../../data/properties';
+import { url } from '../../lib/url';
+
+const homes = properties.map((p) => ({ d: p.deal, t: p.type, a: p.district, p: p.price }));
+const fmt = (n: number) => (n >= 1000000 ? `€${n / 1000000}M` : euro(n));
+const initial = homes.filter((h) => h.d === 'sale').length;
+---
+
+<form action={url('/catalog')} method="get" class="search" data-search data-homes={JSON.stringify(homes)}>
+  <p class="sentence">
+    <span>I want to</span>
+    <label class="pick"><span class="sr-only">Buy or rent</span>
+      <select name="deal" data-deal>
+        <option value="sale">buy</option>
+        <option value="rent">rent</option>
+      </select>
+    </label>
+    <span>a</span>
+    <label class="pick"><span class="sr-only">Type of home</span>
+      <select name="type">
+        <option value="">home</option>
+        <option value="apartment">flat</option>
+        <option value="villa">villa</option>
+        <option value="house">house</option>
+      </select>
+    </label>
+    <span>in</span>
+    <label class="pick"><span class="sr-only">District</span>
+      <select name="district">
+        <option value="">any district</option>
+        {districts.map((d) => <option value={d.id}>{d.name}</option>)}
+      </select>
+    </label>
+    <span>up to</span>
+    <label class="pick"><span class="sr-only">Budget</span>
+      <select name="max" data-max>
+        <option value="">any budget</option>
+        {budgets.sale.map((b) => <option value={b}>{fmt(b)}</option>)}
+      </select>
+    </label>
+  </p>
+  <div class="flex shrink-0 flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
+    <a href={url('/map')} class="inline-flex items-center justify-center gap-1.5 text-[0.85rem] text-salt transition-colors hover:text-sun" data-map-link>
+      <MapIcon size={15} stroke-width={1.7} aria-hidden="true" />on the map
+    </a>
+    <button type="submit" class="btn btn-sun btn-lg">
+      <Search aria-hidden="true" />
+      <span data-count-text>Show {initial} homes</span>
+    </button>
+  </div>
+</form>
+
+<script>
+  import { url } from '../../lib/url';
+  import { budgets } from '../../data/budgets';
+
+  type Home = { d: string; t: string; a: string; p: number };
+  const fmt = (n: number) => (n >= 1000000 ? `€${n / 1000000}M` : '€' + n.toLocaleString('en-US'));
+
+  document.querySelectorAll<HTMLFormElement>('[data-search]').forEach((form) => {
+    const homes: Home[] = JSON.parse(form.dataset.homes || '[]');
+    const deal = form.querySelector<HTMLSelectElement>('[data-deal]')!;
+    const max = form.querySelector<HTMLSelectElement>('[data-max]')!;
+    const countText = form.querySelector<HTMLElement>('[data-count-text]')!;
+    const mapLink = form.querySelector<HTMLAnchorElement>('[data-map-link]')!;
+
+    // Budget steps differ for buying and renting
+    const fillBudgets = () => {
+      const list = budgets[deal.value as 'sale' | 'rent'];
+      max.innerHTML = '<option value="">any budget</option>' + list.map((b) => `<option value="${b}">${fmt(b)}${deal.value === 'rent' ? ' a month' : ''}</option>`).join('');
+    };
+
+    const update = () => {
+      const f = new FormData(form);
+      const n = homes.filter(
+        (h) => h.d === f.get('deal') && (!f.get('type') || h.t === f.get('type')) && (!f.get('district') || h.a === f.get('district')) && (!f.get('max') || h.p <= Number(f.get('max'))),
+      ).length;
+      countText.textContent = n === 0 ? 'Show similar homes' : `Show ${n} home${n === 1 ? '' : 's'}`;
+      const q = new URLSearchParams([...f.entries()].filter(([, v]) => v) as [string, string][]);
+      mapLink.href = url('/map') + (q.size ? `?${q}` : '');
+    };
+
+    deal.addEventListener('change', fillBudgets);
+    form.addEventListener('change', update);
+    // Drop empty fields from the address
+    form.addEventListener('submit', () => form.querySelectorAll('select').forEach((s) => (s.disabled = !s.value)));
+    window.addEventListener('pageshow', () => form.querySelectorAll('select').forEach((s) => (s.disabled = false)));
+    update();
+  });
+</script>
+
+<style>
+  .search {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.4rem;
+    background: var(--color-deep);
+    padding: 1.4rem;
+  }
+  @media (width >= 64rem) {
+    .search {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      padding: 0.85rem 0.85rem 0.85rem 2.4rem;
+    }
+  }
+  .sentence {
+    font-family: var(--font-heading);
+    font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+    line-height: 1.3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.4rem;
+  }
+  .pick {
+    position: relative;
+    display: inline-flex;
+    border-bottom: 1px dashed rgb(233 168 106 / 0.6);
+  }
+  .pick select {
+    field-sizing: content;
+    appearance: none;
+    background: transparent
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E9A86A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 0.05rem center / 0.95rem;
+    border: 0;
+    padding: 0 1.25rem 0 0.1rem;
+    color: var(--color-sun);
+    font: italic 400 1em / 1.2 var(--font-heading);
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .pick select:focus-visible {
+    outline: 2px solid var(--color-sun);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .pick option {
+    background: var(--color-deep);
+    color: var(--color-sand);
+    font: 400 1rem var(--font-body);
+  }
+</style>

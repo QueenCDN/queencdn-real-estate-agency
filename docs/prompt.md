@@ -12,17 +12,16 @@
 - **Content:** properties and agents live in data files (`src/content/` or `src/data/`), each property is a content entry with its own page
 - **Search & filters:** client-side JS over the properties data
 - **Map:** Leaflet + OpenStreetMap
-- **Forms:** Netlify Forms
+- **Forms:** demo only: browser validation and a success state, nothing is sent (`src/lib/demo-form.ts`)
 - **Animations:** CSS and minimal JS, no heavy libraries
-- **Language of the site:** English. Keep the structure ready for RU / TR (Astro i18n), translations are optional
+- **Language of the site:** English only
 - No backend in this version
 
 ## 2. Hosting
 
-- **Netlify**, auto-deploy from GitHub (`main` branch)
-- Build command: `npm run build`, publish directory: `dist`
-- Forms handled by Netlify Forms (`data-netlify="true"`)
-- Deploy previews for pull requests
+- **GitHub Pages**, project site at https://queencdn.github.io/queencdn-real-estate-agency/
+- Deployed by GitHub Actions on every push to `main` (`.github/workflows/deploy.yml`)
+- `base: '/queencdn-real-estate-agency'` in `astro.config.mjs`, every internal link goes through `url()`
 
 ## 3. Concept & Vision
 
@@ -81,7 +80,7 @@
 - Footer with contacts and links
 - Search bar, filter panel, property card, gallery, agent card
 - Map component
-- Viewing request and contact forms (Netlify Forms)
+- Viewing request and contact forms (demo forms)
 
 ## 6. Content & Assets
 
@@ -97,7 +96,7 @@
 - [ ] Responsive: 360px, 768px, 1280px, 1920px
 - [ ] Lighthouse 90+ (Performance, Accessibility, Best Practices, SEO)
 - [ ] Meta title, description, Open Graph image and favicon on every page
-- [ ] Forms submit to Netlify Forms and show a success state
+- [ ] Forms validate and show a success state (demo, nothing is sent)
 - [ ] No placeholder text left
 - [ ] Live link added to `README.md`
 

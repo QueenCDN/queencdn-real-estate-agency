@@ -1,0 +1,144 @@
+---
+/** Top bar (hours, address, phone, languages) and sticky header with menu and "Request a viewing". */
+import { ArrowUpRight, Clock, Languages, MapPin, Menu, MessageCircle, Phone, X } from '@lucide/astro';
+import Logo from '../ui/Logo.astro';
+import Social from '../ui/Social.astro';
+import { site } from '../../config/site';
+import { navigation, viewingCta } from '../../config/navigation';
+import { pagePath, url } from '../../lib/url';
+
+const current = pagePath(Astro.url.pathname);
+const pathOf = (href: string) => href.split('?')[0];
+// Items with a query (Buy / Rent) are marked by the script below
+const isActive = (href: string) => !href.includes('?') && (current === href || current.startsWith(`${href}/`));
+const tel = `tel:${site.business.phone.replace(/\s/g, '')}`;
+const b = site.business;
+---
+
+<div class="border-b border-line text-[0.8rem] text-salt">
+  <div class="container-site flex h-10 items-center justify-between gap-4">
+    <p class="flex min-w-0 items-center gap-2 truncate">
+      <Clock size={14} stroke-width={1.7} class="shrink-0 text-sun" aria-hidden="true" />
+      {b.hoursText} · {b.viewingsText}
+    </p>
+    <div class="flex items-center gap-5">
+      <span class="hidden items-center gap-1.5 lg:inline-flex"><MapPin size={14} stroke-width={1.7} class="text-sun" aria-hidden="true" />{b.address.short}, {b.address.city}</span>
+      <a href={tel} class="hidden items-center gap-1.5 transition-colors hover:text-sun sm:inline-flex"><Phone size={14} stroke-width={1.7} class="text-sun" aria-hidden="true" />{b.phone}</a>
+      <span class="hidden items-center gap-1.5 md:inline-flex"><Languages size={14} stroke-width={1.7} class="text-sun" aria-hidden="true" />{b.languagesShort}</span>
+    </div>
+  </div>
+</div>
+
+<header class="sticky top-0 z-40 border-b border-line bg-night/95 backdrop-saturate-150">
+  <div class="container-site flex h-[4.25rem] items-center justify-between gap-6 lg:h-[5rem]">
+    <Logo />
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex gap-8 text-[0.95rem] font-semibold">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={url(item.href)} class="nav-link" data-nav={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2.5">
+      <a href={site.social.whatsapp} target="_blank" rel="noopener" class="hidden size-11 place-items-center rounded-full border border-line-strong transition-colors hover:border-sun hover:text-sun sm:grid">
+        <MessageCircle size={18} stroke-width={1.7} aria-hidden="true" />
+        <span class="sr-only">WhatsApp</span>
+      </a>
+      <a href={url(viewingCta.href)} class="btn btn-sun hidden min-h-11! md:inline-flex">{viewingCta.label}</a>
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line-strong lg:hidden" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <Menu size={20} stroke-width={1.6} aria-hidden="true" />
+        <span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="fixed inset-0 z-50 flex flex-col bg-night lg:hidden" hidden data-menu>
+    <div class="container-site flex h-[4.25rem] shrink-0 items-center justify-between border-b border-line">
+      <Logo compact />
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line-strong" data-menu-close>
+        <X size={20} stroke-width={1.6} aria-hidden="true" />
+        <span class="sr-only">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="container-site flex-1 overflow-y-auto py-8">
+      <ul>
+        {
+          [{ label: 'Home', href: '/' }, ...navigation].map((item) => (
+            <li class="border-b border-line">
+              <a href={url(item.href)} class="font-heading flex items-center justify-between py-4 text-[2.3rem] leading-none aria-[current=page]:text-sun" data-nav={item.href} aria-current={isActive(item.href) && pathOf(item.href) === current ? 'page' : undefined}>
+                {item.label}
+                <ArrowUpRight size={22} stroke-width={1.4} aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-8 flex flex-col gap-3">
+        <a href={url(viewingCta.href)} class="btn btn-sun">{viewingCta.label}</a>
+        <a href={tel} class="btn btn-line"><Phone aria-hidden="true" />{b.phone}</a>
+      </div>
+      <Social class="mt-6" />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav-link {
+    position: relative;
+    padding-block: 0.35rem;
+    transition: color 0.2s;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: 0;
+    height: 1px;
+    background: var(--color-sun);
+    transition: right 0.3s ease;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    color: var(--color-sun);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    right: 0;
+  }
+</style>
+
+<script>
+  import { pagePath } from '../../lib/url';
+
+  // Buy / Rent point to the catalog with a filter: highlight the one that matches the address
+  if (pagePath(location.pathname) === '/catalog') {
+    const deal = new URLSearchParams(location.search).get('deal');
+    document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => {
+      if (deal && a.dataset.nav === `/catalog?deal=${deal}`) a.setAttribute('aria-current', 'page');
+    });
+  }
+
+  // Mobile menu
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const setOpen = (o: boolean) => {
+    if (!menu || !openBtn) return;
+    menu.hidden = !o;
+    openBtn.setAttribute('aria-expanded', String(o));
+    document.documentElement.style.overflow = o ? 'hidden' : '';
+    (o ? closeBtn : openBtn)?.focus();
+  };
+  openBtn?.addEventListener('click', () => setOpen(true));
+  closeBtn?.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu && !menu.hidden) setOpen(false);
+  });
+</script>

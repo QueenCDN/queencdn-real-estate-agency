@@ -1,0 +1,51 @@
+---
+/** "Selected this week": one tall card + four, quick links to the catalog with counts, and a bar to the full catalog and map. */
+import { ArrowRight, Map as MapIcon } from '@lucide/astro';
+import PropertyCard from '../ui/PropertyCard.astro';
+import { properties, propertyById } from '../../data/properties';
+import { url } from '../../lib/url';
+
+const picks = ['villa-aster', 'marina-loft', 'sky-penthouse', 'hillside-house', 'villa-mira'].map((id) => propertyById(id)!);
+const count = (f: (p: (typeof properties)[number]) => boolean) => properties.filter(f).length;
+const quick = [
+  { label: 'For sale', href: '/catalog?deal=sale', n: count((p) => p.deal === 'sale') },
+  { label: 'For rent', href: '/catalog?deal=rent', n: count((p) => p.deal === 'rent') },
+  { label: 'Villas', href: '/catalog?type=villa', n: count((p) => p.type === 'villa') },
+  { label: 'Apartments', href: '/catalog?type=apartment', n: count((p) => p.type === 'apartment') },
+  { label: 'Houses', href: '/catalog?type=house', n: count((p) => p.type === 'house') },
+];
+---
+
+<section class="section-y" aria-labelledby="featured-title">
+  <div class="container-site">
+    <div class="reveal mb-9 flex flex-col gap-6 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="label label-sun">Selected this week</p>
+        <h2 id="featured-title" class="h-lg mt-4">Homes we would<br /><em>move into ourselves.</em></h2>
+      </div>
+      <ul class="flex flex-wrap gap-2">
+        {
+          quick.map((q) => (
+            <li>
+              <a href={url(q.href)} class="chip">
+                {q.label} <span class="text-salt">{q.n}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr] lg:gap-6">
+      {picks.map((p, i) => <PropertyCard property={p} big={i === 0} class={i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''} />)}
+    </div>
+
+    <div class="mt-7 flex flex-col gap-4 rounded-[12px] border border-dashed border-line-strong px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
+      <p class="text-sand-2"><strong class="text-sand">{properties.length - picks.length} more homes</strong> in the catalogue · filters by district, budget, bedrooms and minutes to the sea</p>
+      <div class="flex flex-wrap gap-3">
+        <a href={url('/map')} class="btn btn-line"><MapIcon aria-hidden="true" />Open the map</a>
+        <a href={url('/catalog')} class="btn btn-sun">Browse all {properties.length} homes<ArrowRight aria-hidden="true" /></a>
+      </div>
+    </div>
+  </div>
+</section>

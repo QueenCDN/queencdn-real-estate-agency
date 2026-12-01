@@ -1,0 +1,115 @@
+---
+/**
+ * Home hero: golden-hour photo with people, headline, trust line with faces,
+ * floating "New this week" home and "Today in Limassol", the sentence search and the recent deals strip.
+ */
+import { Image } from 'astro:assets';
+import { hero, recent } from '../../data/content';
+import { districtById } from '../../data/districts';
+import { euro, propertyById } from '../../data/properties';
+import { url } from '../../lib/url';
+import SentenceSearch from './SentenceSearch.astro';
+
+const nh = propertyById(hero.newHome)!;
+---
+
+<section class="relative overflow-hidden pt-10 lg:pt-16" aria-labelledby="hero-title">
+  <div class="absolute inset-x-0 top-0 h-[40rem] lg:inset-0 lg:h-auto" aria-hidden="true">
+    <Image src={hero.image} alt="" widths={[640, 1024, 1600, 2200]} sizes="100vw" quality={58} loading="eager" fetchpriority="high" class="size-full object-cover object-[50%_45%]" />
+    <div class="hero-shade absolute inset-0"></div>
+  </div>
+
+  <div class="container-site relative">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
+      <div>
+        <p class="label label-sun">{hero.label}</p>
+        <h1 id="hero-title" class="h-display mt-5" set:html={hero.title} />
+        <p class="mt-6 max-w-[30rem] text-[1.05rem] text-sand-2 lg:text-[1.1rem]">{hero.text}</p>
+        <div class="mt-8 flex items-center gap-4">
+          <div class="flex">
+            {hero.faces.map((f, i) => <Image src={f} alt="" width={88} height={88} quality={60} class:list={['size-11 rounded-full border-2 border-night object-cover', i > 0 && '-ml-3']} />)}
+          </div>
+          <p class="leading-snug">
+            <span class="block font-bold">{hero.trust.title}</span>
+            <span class="text-[0.82rem] text-salt">{hero.trust.text}</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1 lg:justify-items-end lg:pt-8">
+        <a href={url(`/homes/${nh.id}`)} class="card group block overflow-hidden sm:col-span-1 lg:w-[21rem]">
+          <div class="photo relative h-44 rounded-none!">
+            <Image src={nh.cover} alt={nh.coverAlt} widths={[400, 700]} sizes="(min-width: 1024px) 21rem, 50vw" quality={60} loading="eager" />
+            <span class="badge badge-rent absolute top-3 left-3">New this week</span>
+          </div>
+          <div class="px-4 py-3.5">
+            <p class="flex items-baseline justify-between gap-3">
+              <span class="font-heading text-[1.55rem] leading-tight">{nh.name}</span>
+              <span class="font-heading num text-[1.5rem] text-sun">{euro(nh.price)}</span>
+            </p>
+            <p class="mt-0.5 text-[0.8rem] text-salt">{districtById(nh.district).name} · {nh.bedrooms} bd · {nh.area} m² · {nh.sea.min} min to the sea</p>
+          </div>
+        </a>
+        <div class="grid grid-cols-3 gap-3 rounded-[12px] border border-line bg-deep/90 px-4 py-3.5 lg:w-[21rem]">
+          <p class="label col-span-3 text-[0.64rem]!">Today in Limassol</p>
+          {
+            hero.today.map((t) => (
+              <p>
+                <span class="font-heading num block text-[1.7rem] leading-none">{t.value}</span>
+                <span class="text-[0.75rem] text-salt">{t.text}</span>
+              </p>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 lg:mt-14">
+      <SentenceSearch />
+    </div>
+  </div>
+
+  <div class="relative mt-12 border-y border-line lg:mt-14">
+    <div class="container-site scroll-row flex h-16 items-center gap-8 overflow-x-auto text-[0.88rem] whitespace-nowrap">
+      <span class="label shrink-0">Lately</span>
+      {
+        recent.map((r) => {
+          const inner = (
+            <>
+              <span class:list={['mr-2 rounded-full border px-2 py-0.5 text-[0.64rem] font-bold tracking-[0.12em] uppercase', r.hot ? 'border-sun/40 text-sun' : 'border-line text-salt']}>{r.tag}</span>
+              <span class="font-semibold">{r.name}</span> <span class="text-salt">· {r.note}</span>
+            </>
+          );
+          return r.href ? (
+            <a href={url(r.href)} class="shrink-0 transition-colors hover:text-sun">
+              {inner}
+            </a>
+          ) : (
+            <span class="shrink-0">{inner}</span>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-shade {
+    background:
+      linear-gradient(0deg, var(--color-night) 0%, rgb(12 20 19 / 0.55) 55%, rgb(12 20 19 / 0.8) 100%);
+  }
+  @media (width >= 64rem) {
+    .hero-shade {
+      background:
+        linear-gradient(90deg, rgb(12 20 19 / 0.94) 0%, rgb(12 20 19 / 0.68) 42%, rgb(12 20 19 / 0.12) 78%),
+        linear-gradient(0deg, var(--color-night) 0%, rgb(12 20 19 / 0) 38%),
+        linear-gradient(180deg, rgb(12 20 19 / 0.55) 0%, rgb(12 20 19 / 0) 20%);
+    }
+  }
+  .scroll-row {
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+</style>

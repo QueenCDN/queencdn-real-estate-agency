@@ -1,0 +1,72 @@
+---
+/** Footer: about line, socials, homes, agency, office. */
+import Logo from '../ui/Logo.astro';
+import Social from '../ui/Social.astro';
+import { site } from '../../config/site';
+import { url } from '../../lib/url';
+
+const b = site.business;
+const cols = [
+  {
+    title: 'Homes',
+    links: [
+      { label: 'For sale', href: '/catalog?deal=sale' },
+      { label: 'For rent', href: '/catalog?deal=rent' },
+      { label: 'Villas', href: '/catalog?type=villa' },
+      { label: 'Apartments', href: '/catalog?type=apartment' },
+      { label: 'Map of homes', href: '/map' },
+    ],
+  },
+  {
+    title: 'Agency',
+    links: [
+      { label: 'About us', href: '/about' },
+      { label: 'Agents', href: '/agents' },
+      { label: 'Legal support', href: '/about#services' },
+      { label: 'Contacts', href: '/contacts' },
+    ],
+  },
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-auto border-t border-line pt-16 pb-7 lg:pt-20">
+  <div class="container-site">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.15fr]">
+      <div class="sm:col-span-2 lg:col-span-1">
+        <Logo />
+        <p class="mt-6 max-w-[21rem] text-[0.95rem] text-salt">Licensed estate agents in Limassol since 2008. Sale, rent and legal support for buyers from abroad.</p>
+        <Social class="mt-6" />
+      </div>
+      {
+        cols.map((c) => (
+          <nav aria-label={c.title}>
+            <h2 class="label mb-4 font-body">{c.title}</h2>
+            <ul class="space-y-2.5 text-[0.95rem] text-sand-2">
+              {c.links.map((l) => (
+                <li>
+                  <a href={url(l.href)} class="transition-colors hover:text-sun">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+      <div>
+        <h2 class="label mb-4 font-body">Office</h2>
+        <address class="space-y-2.5 text-[0.95rem] text-sand-2 not-italic">
+          <p>{b.address.street}<br />{b.address.city} {b.address.postalCode}, Cyprus</p>
+          <p><a href={`tel:${b.phone.replace(/\s/g, '')}`} class="transition-colors hover:text-sun">{b.phone}</a></p>
+          <p><a href={`mailto:${b.email}`} class="transition-colors hover:text-sun">{b.email}</a></p>
+          <p class="text-salt">{b.hoursText}</p>
+        </address>
+      </div>
+    </div>
+    <div class="mt-14 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-salt sm:flex-row sm:justify-between">
+      <p>© {year} {site.name} · {b.licence}</p>
+      <p>Portfolio project by <a href="https://github.com/QueenCDN" target="_blank" rel="noopener" class="underline-offset-4 hover:text-sun hover:underline">queencdn</a> · fictional brand</p>
+    </div>
+  </div>
+</footer>

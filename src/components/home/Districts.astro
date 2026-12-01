@@ -1,0 +1,145 @@
+---
+/**
+ * Districts along one coastline: points on a drawn coast (desktop) or chips (mobile) switch the panel below:
+ * photo, text, numbers and "a day in the district".
+ */
+import { Image } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import Icon from '../ui/Icon.astro';
+import { districts } from '../../data/districts';
+import { euro, properties } from '../../data/properties';
+import { url } from '../../lib/url';
+
+const first = 'germasogeia';
+const seaLine = (d: (typeof districts)[number]) => `${d.sea.min} min ${d.sea.by === 'car' ? 'by car' : 'to the sea'}`;
+---
+
+<section class="section-y pt-0!" aria-labelledby="districts-title" data-districts>
+  <div class="container-site">
+    <div class="reveal mb-9 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="label label-sun">Districts</p>
+        <h2 id="districts-title" class="h-lg mt-4">One coastline,<br /><em>four ways to live.</em></h2>
+      </div>
+      <p class="max-w-[25rem] text-salt">Limassol stretches 16 km along the sea. The old port, the long beach, quiet villas or the hills above the city: pick the day you want to live.</p>
+    </div>
+
+    <div class="card rounded-[16px]! p-4 sm:p-6 lg:p-10">
+      <!-- Desktop: points on the coastline -->
+      <div class="relative mb-8 hidden h-48 lg:block" role="tablist" aria-label="Districts">
+        <svg class="absolute inset-0 size-full" viewBox="0 0 1240 190" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M0 140 C120 130 170 155 260 140 S420 110 520 128 S700 148 800 122 S980 90 1080 108 S1200 118 1240 102" stroke="currentColor" class="text-sand/70" stroke-width="1.3" vector-effect="non-scaling-stroke" />
+          <path d="M0 158 C120 148 170 173 260 158 S420 128 520 146 S700 166 800 140 S980 108 1080 126 S1200 136 1240 120" stroke="currentColor" class="text-sand/20" stroke-dasharray="3 5" vector-effect="non-scaling-stroke" />
+          <path d="M570 40 L540 128" stroke="currentColor" class="text-sand/25" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" />
+        </svg>
+        {
+          districts.map((d) => (
+            <button
+              type="button"
+              role="tab"
+              id={`dt-${d.id}`}
+              aria-controls={`dp-${d.id}`}
+              aria-selected={d.id === first ? 'true' : 'false'}
+              class="pt group absolute -translate-x-1/2 -translate-y-1/2 text-center"
+              style={`left:${d.point.x}%;top:${d.point.y}%`}
+              data-district-tab={d.id}>
+              <i class="dot mx-auto block size-4 rounded-full border-[1.5px] border-sand bg-deep transition-all" />
+              <span class="font-heading mt-2 block text-[1.6rem] leading-none whitespace-nowrap transition-colors group-hover:text-sun">{d.name}</span>
+              <span class="text-[0.78rem] whitespace-nowrap text-salt">
+                {euro(d.avgSqm)} / m² · {seaLine(d)}
+              </span>
+            </button>
+          ))
+        }
+        <span class="font-heading absolute bottom-0 left-1/2 -translate-x-1/2 text-[1.2rem] tracking-[0.35em] text-salt/60 italic" aria-hidden="true">MEDITERRANEAN SEA</span>
+      </div>
+
+      <!-- Mobile: chips -->
+      <div class="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden" role="tablist" aria-label="Districts">
+        {
+          districts.map((d) => (
+            <button type="button" role="tab" class="chip" aria-selected={d.id === first ? 'true' : 'false'} aria-controls={`dp-${d.id}`} data-district-tab={d.id}>
+              {d.name}
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        districts.map((d) => {
+          const n = properties.filter((p) => p.district === d.id).length;
+          return (
+            <div id={`dp-${d.id}`} role="tabpanel" aria-label={d.name} hidden={d.id !== first} data-district-panel={d.id} class="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
+              <div class="photo relative min-h-64 lg:min-h-[30rem]">
+                <Image src={d.image} alt={d.imageAlt} widths={[480, 800, 1100]} sizes="(min-width: 1024px) 45vw, 100vw" quality={60} class="absolute inset-0" />
+                <div class="absolute inset-x-3 bottom-3 flex flex-wrap gap-2">
+                  {d.tags.map((t) => (
+                    <span class="badge">
+                      <Icon name={t.icon} size={13} />
+                      {t.text}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p class="label label-sun">{d.name}</p>
+                <h3 class="h-md mt-3" set:html={d.title} />
+                <p class="mt-4 max-w-[33rem] text-sand-2">{d.text}</p>
+                <ul class="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {[
+                    { v: euro(d.avgSqm), t: 'avg. per m²' },
+                    { v: euro(d.avgRent), t: 'avg. rent, 3 bd' },
+                    { v: `${d.sea.min} min`, t: d.sea.by === 'car' ? 'to the sea by car' : 'to the sea on foot' },
+                    { v: String(n), t: n === 1 ? 'home now' : 'homes now' },
+                  ].map((x) => (
+                    <li class="rounded-[10px] bg-night px-3.5 py-3">
+                      <span class="font-heading num block text-[1.75rem] leading-none">{x.v}</span>
+                      <span class="text-[0.75rem] text-salt">{x.t}</span>
+                    </li>
+                  ))}
+                </ul>
+                <ul class="mt-6">
+                  {d.day.map((x) => (
+                    <li class="grid grid-cols-[3.6rem_1.6rem_1fr] items-center gap-2 border-t border-line py-2.5 text-[0.92rem] last:border-b">
+                      <span class="font-heading num text-[1.35rem] text-sun">{x.time}</span>
+                      <Icon name={x.icon} size={17} class="text-salt" />
+                      <span>{x.text}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a href={url(`/catalog?district=${d.id}`)} class="link-u mt-6">
+                  See homes in {d.name}
+                  <ArrowRight aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .pt[aria-selected='true'] .dot {
+    background: var(--color-sun);
+    border-color: var(--color-sun);
+    box-shadow: 0 0 0 7px rgb(233 168 106 / 0.18);
+  }
+  .pt[aria-selected='true'] span:first-of-type {
+    color: var(--color-sun);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-districts]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-district-tab]');
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.districtTab;
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.districtTab === id)));
+        root.querySelectorAll<HTMLElement>('[data-district-panel]').forEach((p) => (p.hidden = p.dataset.districtPanel !== id));
+      }),
+    );
+  });
+</script>

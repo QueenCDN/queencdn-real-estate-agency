@@ -1,0 +1,84 @@
+---
+/** "Request a viewing" demo form for a property page: in person or video, day, time of day, name and phone. */
+import { CalendarCheck } from '@lucide/astro';
+import { demoNote, viewing } from '../../data/content';
+
+interface Props {
+  homeName: string;
+}
+const { homeName } = Astro.props;
+---
+
+<div class="card p-5 sm:p-6" data-form-wrap>
+  <h2 class="font-heading text-[1.9rem] leading-none">{viewing.title}</h2>
+  <p class="mt-2 text-[0.88rem] text-salt">{viewing.text}</p>
+
+  <form name="viewing" class="mt-5 space-y-4" novalidate data-demo-form data-viewing-form>
+    <input type="hidden" name="home" value={homeName} />
+    <fieldset data-required-group="mode">
+      <legend class="label mb-2">How</legend>
+      <div class="grid grid-cols-2 gap-1.5">
+        {
+          viewing.modes.map((m, i) => (
+            <label class="relative">
+              <input type="radio" name="mode" value={m} class="sr-only" checked={i === 0} />
+              <span class="chip w-full">{m}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <div>
+      <label for="v-date" class="label mb-2 block">Day</label>
+      <input id="v-date" type="date" name="date" class="field" required data-min-today />
+    </div>
+    <fieldset data-required-group="time">
+      <legend class="label mb-2">Time</legend>
+      <div class="grid grid-cols-3 gap-1.5">
+        {
+          viewing.times.map((t) => (
+            <label class="relative">
+              <input type="radio" name="time" value={t} class="sr-only" />
+              <span class="chip w-full min-w-0! px-2!">{t}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <div>
+      <label for="v-name" class="label mb-2 block">Name</label>
+      <input id="v-name" type="text" name="name" class="field" autocomplete="name" required minlength="2" />
+    </div>
+    <div>
+      <label for="v-phone" class="label mb-2 block">Phone or WhatsApp</label>
+      <input id="v-phone" type="tel" name="phone" class="field" autocomplete="tel" placeholder="+44 7700 900123" required pattern="[0-9 +\(\)\-]{7,}" />
+    </div>
+    <p class="text-[0.85rem] text-sun" data-form-error hidden></p>
+    <button type="submit" class="btn btn-sun w-full"><CalendarCheck aria-hidden="true" />Request a viewing</button>
+    <p class="text-[0.72rem] text-salt/80">{demoNote}</p>
+  </form>
+
+  <div class="mt-5 rounded-[10px] border border-line bg-night/60 p-5" data-form-success hidden tabindex="-1">
+    <h3 class="font-heading text-[1.8rem] leading-tight" set:html={viewing.success.title} />
+    <p class="mt-2 text-[0.92rem] text-sand-2" data-viewing-summary>{viewing.success.text}</p>
+    <button type="button" class="link-u mt-4" data-form-reset>Change the request</button>
+  </div>
+</div>
+
+<script>
+  import { initDemoForm } from '../../lib/demo-form';
+
+  document.querySelectorAll<HTMLFormElement>('[data-viewing-form]').forEach((form) => {
+    const date = form.querySelector<HTMLInputElement>('[data-min-today]');
+    if (date) {
+      const t = new Date();
+      date.min = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    initDemoForm(form, (data) => {
+      const summary = form.closest('[data-form-wrap]')?.querySelector<HTMLElement>('[data-viewing-summary]');
+      if (!summary) return;
+      const day = new Date(String(data.get('date'))).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      summary.textContent = `${data.get('home')}: ${String(data.get('mode')).toLowerCase()}, ${day}, ${String(data.get('time')).toLowerCase()}. We will confirm the exact time within an hour.`;
+    });
+  });
+</script>

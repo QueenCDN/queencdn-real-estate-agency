@@ -1,0 +1,76 @@
+# Photos
+
+All photos are from [Unsplash](https://unsplash.com) and used under the Unsplash License. Files live in `src/assets/`.
+
+| File | Source image |
+|------|--------------|
+| `homes/villa-aster.jpg` | https://images.unsplash.com/photo-1759372945658-1e9f56e751bd |
+| `homes/villa-selene.jpg` | https://images.unsplash.com/photo-1544984243-ec57ea16fe25 |
+| `homes/marina-loft.jpg` | https://images.unsplash.com/photo-1774423864869-702b21c2490a |
+| `homes/sky-penthouse.jpg` | https://images.unsplash.com/photo-1776363284806-873eeef565a7 |
+| `homes/hillside-house.jpg` | https://images.unsplash.com/photo-1623298317883-6b70254edf31 |
+| `homes/villa-mira.jpg` | https://images.unsplash.com/photo-1678889284769-b7dcbec1f082 |
+| `homes/stone-house.jpg` | https://images.unsplash.com/photo-1737400604966-95536db9c01b |
+| `homes/thalassa-apartment.jpg` | https://images.unsplash.com/photo-1702830499141-a0634d87d6af |
+| `homes/palm-house.jpg` | https://images.unsplash.com/photo-1719887805632-de5be825f72b |
+| `homes/townhouse-lemoni.jpg` | https://images.unsplash.com/photo-1791544052649-399c593fe1c5 |
+| `homes/villa-kyma.jpg` | https://images.unsplash.com/photo-1721815693498-cc28507c0ba2 |
+| `homes/villa-ammos.jpg` | https://images.unsplash.com/photo-1715168437311-18b9ec0830c1 |
+| `homes/beach-apartment.jpg` | https://images.unsplash.com/photo-1689717887631-088197cdc2ca |
+| `homes/marina-studio.jpg` | https://images.unsplash.com/photo-1714919286244-6f3f6cce6e65 |
+| `homes/house-elia.jpg` | https://images.unsplash.com/photo-1540882082344-a56ecd70ba96 |
+| `homes/villa-nefeli.jpg` | https://images.unsplash.com/photo-1706164971309-fb4785fe6ceb |
+| `homes/garden-apartment.jpg` | https://images.unsplash.com/photo-1776363116182-51694a04a1d5 |
+| `homes/penthouse-orizon.jpg` | https://images.unsplash.com/photo-1776362355123-ca966d36e29c |
+| `rooms/living-green.jpg` | https://images.unsplash.com/photo-1738168246881-40f35f8aba0a |
+| `rooms/living-bright.jpg` | https://images.unsplash.com/photo-1661796428215-04fc2830aae6 |
+| `rooms/living-window.jpg` | https://images.unsplash.com/photo-1692556215018-78caef2fb48f |
+| `rooms/living-calm.jpg` | https://images.unsplash.com/photo-1665249934445-1de680641f50 |
+| `rooms/living-sideboard.jpg` | https://images.unsplash.com/photo-1585128792020-803d29415281 |
+| `rooms/living-grand.jpg` | https://images.unsplash.com/photo-1780257562963-3389a4105371 |
+| `rooms/living-stairs.jpg` | https://images.unsplash.com/photo-1642976975710-1d8890dbf5ab |
+| `rooms/living-beige.jpg` | https://images.unsplash.com/photo-1560448204-e02f11c3d0e2 |
+| `rooms/dining-orange.jpg` | https://images.unsplash.com/photo-1737233459465-8eaf6c7d8856 |
+| `rooms/dining-dark.jpg` | https://images.unsplash.com/photo-1723750290151-164cb19ebab7 |
+| `rooms/dining-white.jpg` | https://images.unsplash.com/photo-1745794621090-d856c53b0cc2 |
+| `rooms/dining-long.jpg` | https://images.unsplash.com/photo-1658280024253-34cafdfbb002 |
+| `rooms/kitchen-green.jpg` | https://images.unsplash.com/photo-1600489000022-c2086d79f9d4 |
+| `rooms/kitchen-island.jpg` | https://images.unsplash.com/photo-1502005097973-6a7082348e28 |
+| `rooms/kitchen-marble.jpg` | https://images.unsplash.com/photo-1671197244266-73129c97c096 |
+| `rooms/kitchen-open.jpg` | https://images.unsplash.com/photo-1725257928373-dc6d2ac7b145 |
+| `rooms/bedroom-sea.jpg` | https://images.unsplash.com/photo-1779870458288-95fd59cd2c5b |
+| `rooms/bedroom-white.jpg` | https://images.unsplash.com/photo-1585128792103-0b591f96512e |
+| `rooms/bath-glass.jpg` | https://images.unsplash.com/photo-1584622650111-993a426fbf0a |
+| `rooms/bath-marble.jpg` | https://images.unsplash.com/photo-1771681278369-e2a5480b8c29 |
+| `rooms/bath-stone.jpg` | https://images.unsplash.com/photo-1763485956310-55f3c0e822d5 |
+| `rooms/bath-tub.jpg` | https://images.unsplash.com/photo-1733426107854-ee00a25d72a7 |
+| `rooms/terrace-pool.jpg` | https://images.unsplash.com/photo-1790276319738-f7b19d7f7e8c |
+| `rooms/infinity-pool.jpg` | https://images.unsplash.com/photo-1790276319705-915c2b5585c9 |
+| `rooms/pool-sea.jpg` | https://images.unsplash.com/photo-1765999906700-2d4dfd392966 |
+| `rooms/doorway-sea.jpg` | https://images.unsplash.com/photo-1747057656447-7f815e8aab71 |
+| `rooms/window-seat.jpg` | https://images.unsplash.com/photo-1783176337084-b1a3142cc55f |
+| `rooms/terrace-umbrella.jpg` | https://images.unsplash.com/photo-1790276319448-628568d49421 |
+| `life/hero-terrace.jpg` | https://images.unsplash.com/photo-1752693922867-0ab224fccf7c |
+| `life/story-beach.jpg` | https://images.unsplash.com/photo-1760532889978-c0168d2a4bbc |
+| `life/story-balcony.jpg` | https://images.unsplash.com/photo-1781456507549-4a6e1d8960e4 |
+| `life/story-lunch.jpg` | https://images.unsplash.com/photo-1789758489863-025070bc5b75 |
+| `life/step-call.jpg` | https://images.unsplash.com/photo-1758523671413-cd178a883d6a |
+| `life/step-viewing.jpg` | https://images.unsplash.com/photo-1714647212027-2a0ad30cb4f1 |
+| `life/step-lawyer.jpg` | https://images.unsplash.com/photo-1714647212007-f34d8eed14bd |
+| `life/step-keys.jpg` | https://images.unsplash.com/photo-1722487631997-cf1e0f92c2c4 |
+| `life/cta-sunset.jpg` | https://images.unsplash.com/photo-1770703674622-050a1e6b7694 |
+| `life/face-couple.jpg` | https://images.unsplash.com/photo-1758523671285-9ff3f4e0ff38 |
+| `life/face-family.jpg` | https://images.unsplash.com/photo-1656177999031-0d3e8e62317a |
+| `life/face-mother.jpg` | https://images.unsplash.com/photo-1752769041812-d956228c1e81 |
+| `life/face-movers.jpg` | https://images.unsplash.com/photo-1758523671071-4e3c43d055e6 |
+| `districts/marina.jpg` | https://images.unsplash.com/photo-1675358842045-e736a19ccd86 |
+| `districts/germasogeia.jpg` | https://images.unsplash.com/photo-1639676237623-e3ede1701725 |
+| `districts/agios-tychonas.jpg` | https://images.unsplash.com/photo-1763467941420-a971deda1779 |
+| `districts/mesa-geitonia.jpg` | https://images.unsplash.com/photo-1787304680938-2a9d470065c2 |
+| `agents/elena.jpg` | https://images.unsplash.com/photo-1580489944761-15a19d654956 |
+| `agents/marcus.jpg` | https://images.unsplash.com/photo-1794077980412-71919aebfe15 |
+| `agents/anna.jpg` | https://images.unsplash.com/photo-1582896911227-c966f6e7fb93 |
+| `agents/andreas.jpg` | https://images.unsplash.com/photo-1612541122840-bf7071c968a2 |
+| `agents/sofia.jpg` | https://images.unsplash.com/photo-1710196598824-ca4ca5fefae4 |
+| `about/team-viewing.jpg` | https://images.unsplash.com/photo-1714647212555-520e683791e9 |
+| `about/model-house.jpg` | https://images.unsplash.com/photo-1626178793926-22b28830aa30 |
